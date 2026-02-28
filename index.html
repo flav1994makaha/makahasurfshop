@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Makaha Surf Shop | Tienda Oficial</title>
+
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Archivo+Black&family=Inter:wght@300;400;700;900&display=swap');
+
+:root{
+--makaha-blue:#001f3f;
+--makaha-red:#ff4136;
+}
+
+body{font-family:'Inter',sans-serif;overflow-x:hidden;scroll-behavior:smooth;}
+.heading-font{font-family:'Archivo Black',sans-serif;}
+
+.hero-bg{
+background:linear-gradient(rgba(0,31,63,0.4),rgba(0,31,63,0.6)),
+url('https://images.unsplash.com/photo-1502680390469-be75c86b636f?auto=format&fit=crop&w=1920&q=80');
+background-size:cover;
+background-position:center;
+height:80vh;
+}
+
+.category-card{transition:.4s;cursor:pointer;border-radius:12px;overflow:hidden;}
+.category-card:hover{transform:translateY(-6px);}
+
+.sidebar-ui{transition:.4s;z-index:1000;}
+.hidden-sidebar{transform:translateX(100%);}
+</style>
+</head>
+
+<body class="bg-gray-50">
+
+<nav class="bg-white border-b sticky top-0 z-50 h-20 flex items-center px-6 justify-between">
+<h1 class="text-2xl heading-font text-[#001f3f] cursor-pointer" onclick="navigateTo('inicio')">
+MAKAHA <span class="text-[#ff4136]">SURF SHOP</span>
+</h1>
+<button onclick="toggleCart()" class="relative">
+<i class="fa-solid fa-cart-shopping text-xl"></i>
+<span id="cart-count" class="absolute -top-2 -right-2 bg-[#ff4136] text-white text-xs rounded-full w-5 h-5 flex items-center justify-center">0</span>
+</button>
+</nav>
+
+<main id="main-content"></main>
+
+<div id="cart-sidebar" class="fixed inset-y-0 right-0 w-full max-w-md bg-white shadow-2xl sidebar-ui hidden-sidebar p-6 flex flex-col">
+<div class="flex justify-between mb-6">
+<h2 class="text-xl heading-font">Carrito</h2>
+<button onclick="toggleCart()"><i class="fa-solid fa-times"></i></button>
+</div>
+<div id="cart-items" class="flex-grow space-y-4"></div>
+<div class="border-t pt-4">
+<div class="flex justify-between font-bold text-lg mb-4">
+<span>Total</span>
+<span id="cart-total">$0.00</span>
+</div>
+</div>
+</div>
+
+<script>
+let cart=[];
+
+const categories=[
+{id:'tablas',name:'Tablas de Surf',img:'https://images.unsplash.com/photo-1531722569936-825d3dd91b15?auto=format&w=800'}
+];
+
+const products_db={
+tablas:[
+{id:1,name:"Shortboard Pro 6'0",price:590,img:"https://images.unsplash.com/photo-1522075469751-3a6694fb2f61?auto=format&w=400"},
+{id:2,name:"Fish Classic 5'8",price:550,img:"https://images.unsplash.com/photo-1531722569936-825d3dd91b15?auto=format&w=400"}
+]
+};
+
+function navigateTo(page){
+if(page==='inicio'){renderHome();}
+else{renderProducts();}
+window.scrollTo(0,0);
+}
+
+function renderHome(){
+document.getElementById("main-content").innerHTML=`
+<header class="hero-bg flex items-center justify-center text-center text-white">
+<div>
+<h2 class="mb-4 uppercase tracking-widest text-sm">Desde 1990</h2>
+<h1 class="text-6xl heading-font mb-8">THE SURF SPIRIT</h1>
+<button onclick="navigateTo('productos')" class="bg-[#ff4136] px-8 py-3 uppercase font-bold">Ver Catálogo</button>
+</div>
+</header>
+`;
+}
+
+function renderProducts(){
+let html=products_db.tablas.map(p=>`
+<div class="bg-white p-4 shadow">
+<img src="${p.img}" class="w-full h-64 object-cover mb-4">
+<h3 class="font-bold text-sm uppercase">${p.name}</h3>
+<div class="flex justify-between items-center mt-4">
+<span class="text-[#ff4136] font-bold">$${p.price}</span>
+<button onclick="addToCart(${p.id})" class="bg-black text-white px-3 py-1 text-xs uppercase">Añadir</button>
+</div>
+</div>
+`).join("");
+
+document.getElementById("main-content").innerHTML=`
+<section class="py-16 max-w-6xl mx-auto px-6">
+<h2 class="text-4xl heading-font mb-10">Productos</h2>
+<div class="grid md:grid-cols-3 gap-6">${html}</div>
+</section>
+`;
+}
+
+function addToCart(id){
+const product=products_db.tablas.find(p=>p.id===id);
+cart.push(product);
+updateCart();
+toggleCart();
+}
+
+function updateCart(){
+const count=document.getElementById("cart-count");
+const items=document.getElementById("cart-items");
+const total=document.getElementById("cart-total");
+
+count.innerText=cart.length;
+
+let sum=0;
+
+items.innerHTML=cart.map(item=>{
+sum+=item.price;
+return `
+<div class="flex gap-4 border-b pb-4">
+<img src="${item.img}" class="w-16 h-20 object-cover">
+<div>
+<h4 class="text-xs font-bold uppercase">${item.name}</h4>
+<p class="text-[#ff4136] font-bold">$${item.price}</p>
+</div>
+</div>
+`;
+}).join("");
+
+total.innerText="$"+sum.toFixed(2);
+}
+
+function toggleCart(){
+document.getElementById("cart-sidebar").classList.toggle("hidden-sidebar");
+}
+
+window.onload=renderHome;
+</script>
+
+</body>
+</html>
